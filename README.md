@@ -1,3 +1,15 @@
+## My solution
+
+Completed:
+- [x] Main task - todo lists persisted with NeDB
+- [x] Autosave - changes saved 400 ms after the last edit
+- [x] Todos possible to be marked as completed
+- [x] List shows as completed when all todos are
+- [x] Due dates with days left or days overdue
+
+### Running it
+Same as below plus one step. Copy `frontend/.env.example` to `frontend/.env` before starting the frontend.
+
 # Sellpy web interview
 
 Welcome to Sellpy's web interview repo!
