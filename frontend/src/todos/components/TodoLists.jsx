@@ -9,8 +9,14 @@ import {
   Typography,
 } from '@mui/material'
 import ReceiptIcon from '@mui/icons-material/Receipt'
+import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import { TodoListForm } from './TodoListForm'
 import { fetchTodoLists, saveTodoList } from '../api'
+
+const isListCompleted = (list) =>
+  list.todos.length > 0 && list.todos.every((todo) => todo.completed)
+
+const countCompleted = (list) => list.todos.filter((todo) => todo.completed).length
 
 export const TodoLists = ({ style }) => {
   const [todoLists, setTodoLists] = useState({})
@@ -42,9 +48,16 @@ export const TodoLists = ({ style }) => {
             {Object.keys(todoLists).map((key) => (
               <ListItemButton key={key} onClick={() => setActiveList(key)}>
                 <ListItemIcon>
-                  <ReceiptIcon />
+                  {isListCompleted(todoLists[key]) ? (
+                    <CheckCircleIcon color='success' />
+                  ) : (
+                    <ReceiptIcon />
+                  )}
                 </ListItemIcon>
-                <ListItemText primary={todoLists[key].title} />
+                <ListItemText
+                  primary={todoLists[key].title}
+                  secondary={`${countCompleted(todoLists[key])} / ${todoLists[key].todos.length} done`}
+                />
               </ListItemButton>
             ))}
           </List>

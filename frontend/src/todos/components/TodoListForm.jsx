@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { TextField, Card, CardContent, CardActions, Button, Typography } from '@mui/material'
+import { TextField, Card, CardContent, CardActions, Button, Typography, Checkbox } from '@mui/material'
 import DeleteIcon from '@mui/icons-material/Delete'
 import AddIcon from '@mui/icons-material/Add'
 
@@ -27,10 +27,25 @@ export const TodoListForm = ({ todoList, saveTodoList }) => {
                 <Typography sx={{ margin: '8px' }} variant='h6'>
                   {index + 1}
                 </Typography>
+                <Checkbox
+                  checked={todo.completed}
+                  onChange={(event) => {
+                    scheduleSave([
+                      ...todos.slice(0, index),
+                      { ...todo, completed: event.target.checked },
+                      ...todos.slice(index + 1),
+                    ])
+                  }}
+                />
                 <TextField
                   sx={{ flexGrow: 1, marginTop: '1rem' }}
                   label='What to do?'
                   value={todo.text}
+                  InputProps={{
+                    sx: todo.completed
+                      ? { textDecoration: 'line-through', color: 'text.secondary' }
+                      : undefined,
+                  }}
                   onChange={(event) => {
                     scheduleSave([
                       ...todos.slice(0, index),
