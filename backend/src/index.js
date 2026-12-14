@@ -1,11 +1,13 @@
 import express from 'express'
 import cors from 'cors'
 import { UserMessages } from './db.js'
+import { todoListsRouter } from './routes/todoLists.js'
 
 export const app = express()
 
 app.use(cors())
 app.use(express.json())
+app.use('/todo-lists', todoListsRouter)
 
 const PORT = 3001
 
