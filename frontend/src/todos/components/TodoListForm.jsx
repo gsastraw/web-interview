@@ -2,11 +2,13 @@ import React, { useState } from 'react'
 import { TextField, Card, CardContent, CardActions, Button, Typography, Checkbox } from '@mui/material'
 import DeleteIcon from '@mui/icons-material/Delete'
 import AddIcon from '@mui/icons-material/Add'
+import { describeDueDate } from '../dueDate'
 
 export const TodoListForm = ({ todoList, saveTodoList }) => {
   const [todos, setTodos] = useState(todoList.todos)
   const [saveTimer, setSaveTimer] = useState()
   const DEFAULT_SAVE_TIME = 400
+  const todayISO = new Date().toLocaleDateString('en-CA') // canadian english formats dates as YYYY-MM-DD
 
   const scheduleSave = (newTodos) => {
     setTodos(newTodos)
@@ -22,6 +24,8 @@ export const TodoListForm = ({ todoList, saveTodoList }) => {
         <Typography component='h2'>{todoList.title}</Typography>
         <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
           {todos.map((todo, index) => {
+            const dueInfo = todo.completed ? null : describeDueDate(todo.dueDate, todayISO)
+            const isOverdue = Boolean(dueInfo?.isOverdue)
             return (
               <div key={todo._id} style={{ display: 'flex', alignItems: 'center' }}>
                 <Typography sx={{ margin: '8px' }} variant='h6'>
@@ -38,8 +42,9 @@ export const TodoListForm = ({ todoList, saveTodoList }) => {
                   }}
                 />
                 <TextField
-                  sx={{ flexGrow: 1, marginTop: '1rem' }}
+                  sx={{ flexGrow: 1, marginTop: '23px' }}
                   label='What to do?'
+                  helperText=' '
                   value={todo.text}
                   InputProps={{
                     sx: todo.completed
@@ -50,6 +55,25 @@ export const TodoListForm = ({ todoList, saveTodoList }) => {
                     scheduleSave([
                       ...todos.slice(0, index),
                       { ...todo, text: event.target.value },
+                      ...todos.slice(index + 1),
+                    ])
+                  }}
+                />
+                <TextField
+                  sx={{ width: 160, marginTop: '23px', marginRight: '8px' }}
+                  label='Due date'
+                  helperText={dueInfo ? dueInfo.label : ' '}
+                  FormHelperTextProps={{ sx: isOverdue ? { color: 'error.main' } : undefined }}
+                  type='date'
+                  InputLabelProps={{ shrink: true }}
+                  value={todo.dueDate || ''}
+                  InputProps={{
+                    sx: isOverdue ? { '& .MuiInputBase-input': { color: 'error.main' } } : undefined,
+                  }}
+                  onChange={(event) => {
+                    scheduleSave([
+                      ...todos.slice(0, index),
+                      { ...todo, dueDate: event.target.value || null },
                       ...todos.slice(index + 1),
                     ])
                   }}
@@ -77,7 +101,7 @@ export const TodoListForm = ({ todoList, saveTodoList }) => {
               onClick={() => {
                 scheduleSave([
                   ...todos,
-                  { _id: crypto.randomUUID(), text: '', completed: false },
+                  { _id: crypto.randomUUID(), text: '', completed: false, dueDate: null },
                 ])
               }}
             >
