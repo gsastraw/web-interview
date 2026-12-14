@@ -10,35 +10,28 @@ import {
 } from '@mui/material'
 import ReceiptIcon from '@mui/icons-material/Receipt'
 import { TodoListForm } from './TodoListForm'
-
-// Simulate network
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-
-const fetchTodoLists = () => {
-  return sleep(1000).then(() =>
-    Promise.resolve({
-      '0000000001': {
-        id: '0000000001',
-        title: 'First List',
-        todos: ['First todo of first list!'],
-      },
-      '0000000002': {
-        id: '0000000002',
-        title: 'Second List',
-        todos: ['First todo of second list!'],
-      },
-    })
-  )
-}
+import { fetchTodoLists, saveTodoList } from '../api'
 
 export const TodoLists = ({ style }) => {
   const [todoLists, setTodoLists] = useState({})
   const [activeList, setActiveList] = useState()
+  const [loadError, setLoadError] = useState()
+
+  const saveAndStore = async (id, todos) => {
+    const updated = await saveTodoList(id, todos)
+    setTodoLists((previous) => ({ ...previous, [updated._id]: updated }))
+  }
 
   useEffect(() => {
-    fetchTodoLists().then(setTodoLists)
+    fetchTodoLists()
+      .then((lists) => setTodoLists(Object.fromEntries(lists.map((list) => [list._id, list]))))
+      .catch((error) => {
+        console.error(error)
+        setLoadError(error.message)
+      })
   }, [])
 
+  if (loadError) return <Typography color='error'>{loadError}</Typography>
   if (!Object.keys(todoLists).length) return null
   return (
     <Fragment>
@@ -57,17 +50,11 @@ export const TodoLists = ({ style }) => {
           </List>
         </CardContent>
       </Card>
-      {todoLists[activeList] && (
+      {activeList && todoLists[activeList] && (
         <TodoListForm
-          key={activeList} // use key to make React recreate component to reset internal state
+          key={activeList}
           todoList={todoLists[activeList]}
-          saveTodoList={(id, { todos }) => {
-            const listToUpdate = todoLists[id]
-            setTodoLists({
-              ...todoLists,
-              [id]: { ...listToUpdate, todos },
-            })
-          }}
+          saveTodoList={saveAndStore}
         />
       )}
     </Fragment>
