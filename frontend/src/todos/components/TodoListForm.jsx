@@ -1,21 +1,24 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { TextField, Card, CardContent, CardActions, Button, Typography, Checkbox } from '@mui/material'
 import DeleteIcon from '@mui/icons-material/Delete'
 import AddIcon from '@mui/icons-material/Add'
 import { describeDueDate } from '../dueDate'
 
+const SAVE_DELAY_MS = 400
+
 export const TodoListForm = ({ todoList, saveTodoList }) => {
   const [todos, setTodos] = useState(todoList.todos)
-  const [saveTimer, setSaveTimer] = useState()
-  const DEFAULT_SAVE_TIME = 400
+  const saveTimer = useRef()
   const todayISO = new Date().toLocaleDateString('en-CA') // canadian english formats dates as YYYY-MM-DD
+
+  useEffect(() => () => clearTimeout(saveTimer.current), [])
 
   const scheduleSave = (newTodos) => {
     setTodos(newTodos)
-    clearTimeout(saveTimer)
-    setSaveTimer(setTimeout(() => {
+    clearTimeout(saveTimer.current)
+    saveTimer.current = setTimeout(() => {
       saveTodoList(todoList._id, newTodos).catch(console.error)
-    }, DEFAULT_SAVE_TIME))
+    }, SAVE_DELAY_MS)
   }
 
   return (
