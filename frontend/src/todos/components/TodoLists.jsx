@@ -1,4 +1,4 @@
-import React, { Fragment, useState, useEffect } from 'react'
+import React, { Fragment, useCallback, useState, useEffect } from 'react'
 import {
   Card,
   CardContent,
@@ -23,10 +23,10 @@ export const TodoLists = ({ style }) => {
   const [activeList, setActiveList] = useState()
   const [loadError, setLoadError] = useState()
 
-  const saveAndStore = async (id, todos) => {
+  const saveAndStore = useCallback(async (id, todos) => {
     const updated = await saveTodoList(id, todos)
     setTodoLists((previous) => ({ ...previous, [updated._id]: updated }))
-  }
+  }, [])
 
   useEffect(() => {
     fetchTodoLists()

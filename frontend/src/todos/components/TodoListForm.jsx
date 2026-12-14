@@ -9,14 +9,25 @@ const SAVE_DELAY_MS = 400
 export const TodoListForm = ({ todoList, saveTodoList }) => {
   const [todos, setTodos] = useState(todoList.todos)
   const saveTimer = useRef()
+  const pendingTodos = useRef(null)
   const todayISO = new Date().toLocaleDateString('en-CA') // canadian english formats dates as YYYY-MM-DD
 
-  useEffect(() => () => clearTimeout(saveTimer.current), [])
+  useEffect(
+    () => () => {
+      clearTimeout(saveTimer.current)
+      if (pendingTodos.current) {
+        saveTodoList(todoList._id, pendingTodos.current).catch(console.error)
+      }
+    },
+    [saveTodoList, todoList._id],
+  )
 
   const scheduleSave = (newTodos) => {
     setTodos(newTodos)
+    pendingTodos.current = newTodos
     clearTimeout(saveTimer.current)
     saveTimer.current = setTimeout(() => {
+      pendingTodos.current = null
       saveTodoList(todoList._id, newTodos).catch(console.error)
     }, SAVE_DELAY_MS)
   }
